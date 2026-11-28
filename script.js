@@ -3297,6 +3297,8 @@ window.PX = {
   addFilter(id, name, p) { upsert(FILTERS, { id, name, p }); refreshLists(); },
   /* round 5 */
   addTool: addExtTool,
+  /* round A (extras4.js): effect stack reuses the existing one-tap effects */
+  runEffect, effects: EFFECTS,
   ui: { sl: sl3, hint: hint3, chipRow, fast: scheduleFast, render: scheduleRender, overlay: drawOverlay, toast, mk, scratch, clamp, outSize, closeTool },
   hasPhoto: () => !!st.work
 };
