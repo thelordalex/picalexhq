@@ -551,3 +551,11 @@ html[data-theme="light"] .btn.primary{color:#fffaf0}
 
 /* round I: smooth pinch-zoom. Pinch stays on; double-tap delay and gesture hit-testing are cheaper. */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* round J: pinch-zoom everywhere. The photo stage used touch-action:none, so two-finger zoom did nothing over it
+   (the biggest area on screen). pinch-zoom lets the browser zoom while single-finger painting/dragging still reaches the app.
+   Layers & Stickers keeps none because it has its own two-finger scale/rotate. */
+#stage{touch-action:pinch-zoom}
+#editor:has(#toolGrid .tbtn.on[data-id="layers"]) #stage{touch-action:none}
+/* The fixed full-screen grain was re-rasterised at every zoom step and doubled raster work; it is nearly invisible (3.5% alpha). */
+body::before{display:none}
