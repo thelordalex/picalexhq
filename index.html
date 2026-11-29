@@ -1,216 +1,231 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr" data-theme="dark" data-layout="mobile">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Picalex HQ — Photo Editor</title>
+<title>Picalex HQ: crop and size photos for social media</title>
+<meta name="description" content="Crop, size and export photos for Instagram, TikTok and Facebook in your browser. Photos never leave your device.">
+<meta name="theme-color" content="#15120f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Picalex HQ">
+<meta property="og:description" content="Crop, size and export photos for Instagram, TikTok and Facebook. Photos never leave your device.">
+<meta property="og:image" content="bg.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Picalex HQ">
+<meta name="twitter:description" content="Crop, size and export photos for Instagram, TikTok and Facebook. Photos never leave your device.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzE1MTIwZiIvPjxwYXRoIGQ9Ik0xMCAyNVY3aDhhNS41IDUuNSAwIDAgMSAwIDExaC01IiBmaWxsPSJub25lIiBzdHJva2U9IiNlODkyMmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSIvPjwvc3ZnPgo=" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("picalex-theme")==="light"?"light":"dark")}catch(e){}</script>
+<script>
+  // Runs before first paint so the saved theme and view don't flash.
+  try {
+    var r = document.documentElement, th = localStorage.getItem('picalex-theme'), ly = localStorage.getItem('picalex-layout');
+    if (th === 'light' || th === 'dark') r.dataset.theme = th;
+    if (ly === 'mobile' || ly === 'desktop') r.dataset.layout = ly;
+  } catch (e) {}
+</script>
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="landing.choose">Choose a photo</a>
 
-<!-- ============ HERO ============ -->
-<section id="hero">
-  <div class="hero-in">
-    <h1>Picalex <span>HQ</span></h1>
-    <p class="tag">Studio-grade filters, effects, frames &amp; collage — sized perfectly for every social platform.</p>
-    <label class="dropzone" for="file">
-      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5-9 9"/></svg>
-      <b>Tap to choose a photo</b>
-      <small>or drag &amp; drop anywhere · JPG · PNG · WEBP · HEIC · any size</small>
-    </label>
-    <input id="file" type="file" accept="image/*" hidden>
-    <button id="goCollage" class="btn ghost">🧩 Collage maker</button>
+<header class="topbar">
+  <h1 class="brand"><span class="brand-mark" aria-hidden="true">P</span><span data-i18n="app.name">Picalex HQ</span></h1>
+  <div id="layoutSwitch" class="switch" role="group" data-i18n-label="layout.label" aria-label="View">
+    <button type="button" data-layout="mobile" aria-pressed="true" data-icon="phone" data-i18n-label="layout.mobile" aria-label="Mobile"><span data-i18n="layout.mobile">Mobile</span></button>
+    <button type="button" data-layout="desktop" aria-pressed="false" data-icon="monitor" data-i18n-label="layout.desktop" aria-label="Desktop"><span data-i18n="layout.desktop">Desktop</span></button>
   </div>
-</section>
+  <button type="button" id="langBtn" class="lang-btn" lang="ar" aria-label="Switch to Arabic">عربي</button>
+  <div class="top-actions">
+    <button type="button" id="undoBtn" class="icon-btn" data-icon="undo" data-i18n-label="nav.undo" aria-label="Undo" disabled></button>
+    <button type="button" id="redoBtn" class="icon-btn" data-icon="redo" data-i18n-label="nav.redo" aria-label="Redo" disabled></button>
+    <button type="button" id="themeBtn" class="icon-btn" aria-label="Switch theme"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg></button>
+  </div>
+</header>
 
-<!-- ============ EDITOR ============ -->
-<main id="editor" hidden>
-  <header class="bar">
-    <button id="change" class="btn small">← Change</button>
-    <button id="toCollage" class="btn small ghost">🧩 Collage</button>
-    <button id="dl" class="btn small primary">Export ⬇</button>
-  </header>
+<div id="alerts" class="alerts" role="alert"></div>
 
-  <section id="stage">
-    <canvas id="cBefore"></canvas>
-    <canvas id="cAfter"></canvas>
-    <canvas id="cOv"></canvas>
-    <div id="handle"></div>
-    <div id="dims" class="pill"></div>
-    <p id="note"></p>
+<main id="main">
+  <section id="landing" class="landing">
+    <div class="landing-copy">
+      <p class="eyebrow">Picalex HQ</p>
+      <h2 data-i18n="app.tagline">Resize, crop and finish photos for Instagram, TikTok and Facebook. Everything happens on your phone.</h2>
+      <label class="btn primary big" for="file" data-icon="image"><span data-i18n="landing.choose">Choose a photo</span></label>
+      <input id="file" type="file" accept="image/*" hidden>
+      <button type="button" id="collageBtn" class="btn" data-icon="grid"><span data-i18n="landing.collage">Make a collage</span></button>
+      <button type="button" id="sampleBtn" class="btn quiet" data-i18n="landing.sample">Try the sample photo</button>
+      <p class="hint" data-i18n="landing.hint">JPG, PNG or WEBP. You can also drop a file anywhere on the page.</p>
+    </div>
+    <figure class="print">
+      <img src="bg.jpg" width="368" height="736" alt="" decoding="async">
+    </figure>
   </section>
 
-  <nav id="tabs">
-    <button data-tab="result" class="on">Result</button>
-    <button data-tab="compare">Compare</button>
-    <button data-tab="move" id="tabMove" hidden>Reposition</button>
-  </nav>
-
-  <section class="group">
-    <h2>Format</h2>
-    <div id="platforms" class="cards"></div>
-    <div id="cropBlk" class="rowline">
-      <div class="seg" data-key="crop">
-        <button data-v="cover" class="on">Fill</button>
-        <button data-v="fit">Fit</button>
+  <input type="file" id="fileDx" accept="image/jpeg,image/png,image/webp" hidden>
+  <section id="collage" class="collage" hidden>
+    <div class="col-head">
+      <button type="button" id="colBack" class="btn quiet"><span data-i18n="collage.back">Back</span></button>
+      <h2 data-i18n="collage.title">Collage</h2>
+    </div>
+    <div id="cStage" class="col-stage"><canvas id="cCol" role="img" data-i18n-alt="collage.alt" aria-label="Collage preview. Tap a tile to add a photo."></canvas></div>
+    <div class="col-panel">
+      <p class="hint" data-i18n="collage.hint">Tap a tile to put a photo in it, or add several at once.</p>
+      <div class="col-row">
+        <button type="button" id="colAdd" class="btn primary" data-icon="image"><span data-i18n="collage.add">Add photos</span></button>
+        <button type="button" id="colClear" class="btn" data-i18n="collage.clear">Clear</button>
+        <input id="fileCol" type="file" accept="image/*" multiple hidden>
       </div>
-      <span id="cropHint" class="hint"></span>
+      <h3 class="col-h" data-i18n="collage.layout">Layout</h3>
+      <div id="layouts" class="layouts" role="group" data-i18n-label="collage.layout"></div>
+      <h3 class="col-h" data-i18n="collage.ratio">Shape</h3>
+      <div id="cAr" class="seg" role="group" data-i18n-label="collage.ratio"><button type="button" data-v="1:1">1:1</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="9:16">9:16</button></div>
+      <label class="slider"><span data-i18n="collage.gap">Gap</span><output id="oGap">14</output><input id="cGap" type="range" min="0" max="60" value="14"></label>
+      <label class="slider"><span data-i18n="collage.radius">Corner radius</span><output id="oRad">16</output><input id="cRad" type="range" min="0" max="60" value="16"></label>
+      <h3 class="col-h" data-i18n="collage.bg">Background</h3>
+      <div id="cSwatches" class="swatches" role="group" data-i18n-label="collage.bg"></div>
+      <label class="custom-swatch"><input id="cCustom" type="color" value="#0b0b0d" data-i18n-label="collage.custom" aria-label="Custom background"></label>
+      <p class="hint"><span data-i18n="collage.size">Final size</span>: <span id="cDims" dir="ltr"></span></p>
+      <button type="button" id="colUse" class="btn primary big" data-icon="check"><span data-i18n="collage.use">Edit this collage</span></button>
     </div>
   </section>
 
-  <section class="group" id="sizeGroup">
-    <h2>Size</h2>
-    <div id="sizePresets" class="cards"></div>
-    <div class="szrow">
-      <label class="fld" for="szW"><span>Width (px)</span><input id="szW" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4"></label>
-      <label class="fld" for="szH"><span>Height (px)</span><input id="szH" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4"></label>
+  <section id="editor" class="editor" hidden>
+    <div id="stage" class="stage">
+      <div id="frame" class="frame">
+        <canvas id="before" class="before" aria-hidden="true" hidden></canvas><canvas id="preview" role="img" data-i18n-alt="stage.alt" aria-label="Preview of your photo at the chosen size"></canvas><canvas id="ov" class="ov" aria-hidden="true"></canvas>
+        <button type="button" id="cmpHandle" class="cmp-handle" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-i18n-label="cmp.handle" aria-label="Drag to compare before and after" hidden></button>
+      </div>
+      <p id="stageHint" class="stage-hint" data-i18n="stage.drag">Drag the photo to move it inside the frame.</p>
     </div>
-    <label class="chk" for="szKeep"><input id="szKeep" type="checkbox" checked><span>Keep aspect ratio</span></label>
-    <div class="fitrow">
-      <div class="seg gold" id="szFit" data-key="sizeFit">
-        <button data-v="fill" class="on">Fill (crop)</button>
-        <button data-v="fit">Fit (letterbox)</button>
-        <button data-v="stretch">Stretch</button>
+
+    <div id="sheet" class="sheet" data-tab="format">
+      <button type="button" id="sheetGrip" class="grip" aria-expanded="true" aria-controls="sheetBody"><span class="grip-bar"></span><span class="sr" data-i18n="tab.format">Format</span></button>
+      <div id="tabs" class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-format" aria-controls="p-format" aria-selected="true" data-tab="format" data-i18n="tab.format">Format</button>
+        <button type="button" role="tab" id="tab-size" aria-controls="p-size" aria-selected="false" data-tab="size" data-i18n="tab.size">Size</button>
+        <button type="button" role="tab" id="tab-look" aria-controls="p-look" aria-selected="false" data-tab="look" data-i18n="tab.look">Look</button>
+        <button type="button" role="tab" id="tab-tools" aria-controls="p-tools" aria-selected="false" data-tab="tools" data-i18n="tab.tools">Tools</button>
+        <button type="button" role="tab" id="tab-export" aria-controls="p-export" aria-selected="false" data-tab="export" data-i18n="tab.export">Export</button>
+      </div>
+      <div id="sheetBody" class="sheet-body">
+        <div class="col col-tools">
+          <section id="p-format" class="panel" role="tabpanel" aria-labelledby="tab-format">
+            <h2 class="sec"><span class="num">01</span><span data-i18n="sec.format">Format</span></h2>
+            <div id="platforms" class="cards"></div>
+            <div class="field">
+              <span class="label" data-i18n="crop.label">Crop</span>
+              <div id="cropSeg" class="seg" role="group" data-i18n-label="crop.label">
+                <button type="button" data-v="fill" data-i18n="crop.fill">Fill</button>
+                <button type="button" data-v="fit" data-i18n="crop.fit">Fit</button>
+                <button type="button" data-v="stretch" data-i18n="crop.stretch">Stretch</button>
+              </div>
+              <p id="cropHint" class="hint"></p>
+              <p id="stretchWarn" class="warn" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="crop.warnStretch"></span></p>
+              <div id="barRow" class="bar-row" hidden>
+                <span class="label" data-i18n="size.bars">Bar colour</span>
+                <div id="swatches" class="swatches" role="group" data-i18n-label="size.bars">
+                  <button type="button" data-c="#000000" data-i18n-label="size.black" aria-label="Black"><i style="background:#000"></i></button>
+                  <button type="button" data-c="#ffffff" data-i18n-label="size.white" aria-label="White"><i style="background:#fff"></i></button>
+                  <button type="button" data-c="#808080" data-i18n-label="size.grey" aria-label="Grey"><i style="background:#808080"></i></button>
+                  <label class="custom-swatch"><span class="sr" data-i18n="size.custom">Custom bar colour</span><input id="barCustom" type="color" value="#000000"></label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="p-size" class="panel" role="tabpanel" aria-labelledby="tab-size">
+            <h2 class="sec"><span class="num">02</span><span data-i18n="sec.size">Size</span></h2>
+            <div class="dims">
+              <label class="field-in"><span data-i18n="size.width">Width (px)</span><input id="wIn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4"></label>
+              <label class="field-in"><span data-i18n="size.height">Height (px)</span><input id="hIn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4"></label>
+            </div>
+            <label class="check"><input id="lockIn" type="checkbox" checked><span data-i18n="size.keep">Keep aspect ratio</span></label>
+            <p id="sizeNote" class="warn" hidden></p>
+            <span class="label" data-i18n="size.presets">Size presets</span>
+            <div id="sizePresets" class="presets"></div>
+          </section>
+
+          <section id="p-look" class="panel" role="tabpanel" aria-labelledby="tab-look">
+            <h2 class="sec"><span class="num">03</span><span data-i18n="sec.look">Look</span></h2>
+            <span class="label" data-i18n="look.looks">Looks</span>
+            <div id="looks" class="chips" role="group" data-i18n-label="look.looks"></div>
+            <label class="slider"><span data-i18n="look.lookStrength">Look strength</span><output id="lookKOut"></output><input id="lookK" type="range" min="0" max="100" step="1"></label>
+            <button type="button" id="smartBtn" class="btn wide" data-i18n="look.smart">Suggest a look for this photo</button>
+            <p id="smartNote" class="hint" role="status"></p>
+            <span class="label" data-i18n="look.filters">Filters</span>
+            <div id="filters" class="chips" role="group" data-i18n-label="look.filters"></div>
+            <label class="slider"><span data-i18n="look.strength">Strength</span><output id="strengthOut"></output><input id="strength" type="range" min="0" max="100" step="1"></label>
+            <span class="label" data-i18n="look.effects">Effects</span>
+            <div id="effectGroups" class="chips" role="group" data-i18n-label="look.groups"></div>
+            <div id="effects" class="chips" role="group" data-i18n-label="look.effects"></div>
+            <label class="slider"><span data-i18n="look.effectStrength">Effect strength</span><output id="fxkOut"></output><input id="fxk" type="range" min="0" max="100" step="1"></label>
+            <span class="label" data-i18n="look.frames">Frame</span>
+            <div id="frames" class="chips" role="group" data-i18n-label="look.frames"></div>
+            <label class="field-in" id="captionRow" hidden><span data-i18n="look.caption">Caption</span><input id="caption" type="text" maxlength="60" autocomplete="off"></label>
+            <span class="label" data-i18n="look.adjust">Adjust</span>
+            <div id="adjusts"></div>
+            <button type="button" id="resetAdj" class="btn quiet wide" data-i18n="look.reset">Reset all adjustments</button>
+          </section>
+
+          <section id="p-tools" class="panel" role="tabpanel" aria-labelledby="tab-tools">
+            <h2 class="sec"><span class="num">04</span><span data-i18n="sec.tools">Tools</span></h2>
+            <div id="toolList" class="tool-list"></div>
+            <div id="toolHost" hidden>
+              <div class="tool-head"><button type="button" id="toolBack" class="btn quiet" data-i18n="tool.back">Back to tools</button><h3 id="toolTitle" class="tool-title"></h3></div>
+              <div id="toolBody" class="tool-body"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="col col-export">
+          <section id="p-export" class="panel" role="tabpanel" aria-labelledby="tab-export">
+            <h2 class="sec"><span class="num">05</span><span data-i18n="sec.export">Export</span></h2>
+            <span class="label" data-i18n="export.format">File type</span>
+            <div id="fmtSeg" class="seg" role="group" data-i18n-label="export.format">
+              <button type="button" data-v="jpg">JPG</button>
+              <button type="button" data-v="webp">WEBP</button>
+              <button type="button" data-v="png">PNG</button>
+            </div>
+            <span class="label" data-i18n="export.quality">Quality</span>
+            <div id="qualSeg" class="seg" role="group" data-i18n-label="export.quality">
+              <button type="button" data-v="standard" data-i18n="export.standard">Standard</button>
+              <button type="button" data-v="high" data-i18n="export.high">High</button>
+              <button type="button" data-v="ultra" data-i18n="export.ultra">Ultra</button>
+            </div>
+            <p id="qualHint" class="hint"></p>
+            <dl class="facts">
+              <div><dt data-i18n="export.final">Final size</dt><dd id="finalDims">-</dd></div>
+              <div><dt data-i18n="export.estLabel">Estimated size</dt><dd id="finalBytes">-</dd></div>
+            </dl>
+            <button type="button" id="exportPanelBtn" class="btn primary wide" data-icon="download"><span data-i18n="export.download">Download</span></button>
+            <p class="privacy" data-i18n="privacy">Your photos never leave this device. Nothing is uploaded.</p>
+          </section>
+        </div>
       </div>
     </div>
-    <p id="szFitHint" class="hint"></p>
-    <div id="szBgRow" class="rowline" hidden>
-      <label for="szBg">Letterbox colour</label>
-      <div id="szSw" class="swrow">
-        <button type="button" data-c="#000000" aria-label="Black"><i style="background:#000000"></i></button>
-        <button type="button" data-c="#ffffff" aria-label="White"><i style="background:#ffffff"></i></button>
-        <button type="button" data-c="#808080" aria-label="Grey"><i style="background:#808080"></i></button>
-      </div>
-      <input id="szBg" type="color" value="#000000" aria-label="Custom letterbox colour">
-    </div>
-    <p id="szWarn" class="warn" hidden>Stretch changes the proportions of the photo and distorts it. Use Fill or Fit to keep it natural.</p>
-    <p id="szInfo" class="info"></p>
-    <p id="szNote" class="warn" hidden></p>
-  </section>
 
-  <section class="group" id="looksGroup">
-    <h2>Looks</h2>
-    <div id="smartBox" class="smart" hidden></div>
-    <div id="lookChips" class="chips"></div>
-    <div id="lookRow" hidden></div>
-  </section>
-
-  <section class="group" id="toolsGroup">
-    <h2>Tools</h2>
-    <div id="toolGrid" class="tgrid"></div>
-    <div id="toolPanels"></div>
-  </section>
-
-
-  <section class="group">
-    <h2>Frame</h2>
-    <div id="frames" class="cards"></div>
-    <div id="capRow" class="rowline" hidden>
-      <input id="caption" type="text" maxlength="60" placeholder="Write a caption… (Polaroid style)">
-    </div>
-  </section>
-
-  <section class="group">
-    <h2>Filters</h2>
-    <div id="filters" class="chips"></div>
-  </section>
-
-  <section class="group">
-    <h2>Effects</h2>
-    <div id="effects" class="chips"></div>
-    <button id="fxMore" class="btn link">Show all effects</button>
-  </section>
-
-  <section class="group">
-    <div id="rowStrength"></div>
-    <div id="rowFx" hidden></div>
-    <h2>Adjust</h2>
-    <div id="sliders"></div>
-    <h2>Pro tools</h2>
-    <div id="sliders2"></div>
-    <button id="resetAdj" class="btn link">Reset all adjustments</button>
-  </section>
-
-  <section class="group">
-    <h2>Export</h2>
-    <div class="seg" data-key="fmt">
-      <button data-v="jpg" class="on">JPG</button>
-      <button data-v="webp">WEBP</button>
-      <button data-v="png">PNG</button>
-    </div>
-    <div class="seg q" data-key="quality">
-      <button data-v="standard">Standard</button>
-      <button data-v="high" class="on">High</button>
-      <button data-v="ultra">Ultra</button>
-    </div>
-    <p id="qHint" class="hint"></p>
-    <p id="expInfo" class="info"></p>
+    <nav id="actionbar" class="actionbar">
+      <button type="button" id="cmpBtn" class="btn" aria-pressed="false" data-icon="compare"><span data-i18n="cmp.toggle">Compare</span></button>
+      <button type="button" id="changeBtn" class="btn" data-icon="swap"><span data-i18n="nav.change">Change photo</span></button>
+      <button type="button" id="exportBtn" class="btn primary" data-icon="download"><span data-i18n="nav.export">Export</span></button>
+    </nav>
   </section>
 </main>
 
-<!-- ============ COLLAGE ============ -->
-<section id="collage" hidden>
-  <header class="bar">
-    <button id="cBack" class="btn small">← Back</button>
-    <span class="spacer"></span>
-    <button id="cAdd" class="btn small ghost">＋ Photos</button>
-    <button id="cClear" class="btn small ghost">Clear</button>
-    <button id="cGo" class="btn small primary">Use →</button>
-  </header>
+<p id="status" class="sr" role="status" aria-live="polite"></p>
+<div id="busy" class="busy" hidden><div class="spin" aria-hidden="true"></div><p id="busyText"></p></div>
 
-  <div id="cStage"><canvas id="cCol"></canvas></div>
-  <p class="hint center"><span id="cDims"></span> · tap a tile to replace it</p>
-
-  <section class="group">
-    <h2>Layout</h2>
-    <div id="layouts" class="lchips"></div>
-    <div class="seg" id="cAr">
-      <button data-v="1:1">1:1</button>
-      <button data-v="4:5" class="on">4:5</button>
-      <button data-v="9:16">9:16</button>
-    </div>
-    <div class="rowline">
-      <label>Gap <output id="oGap">14</output></label>
-      <input id="cGap" type="range" min="0" max="60" value="14">
-    </div>
-    <div class="rowline">
-      <label>Radius <output id="oRad">16</output></label>
-      <input id="cRad" type="range" min="0" max="80" value="16">
-    </div>
-    <h2>Background</h2>
-    <div id="swatches"></div>
-  </section>
-  <input id="fileCol" type="file" accept="image/*" multiple hidden>
-</section>
-
-<input id="file2" type="file" accept="image/*" hidden>
-<input id="fileDx" type="file" accept="image/*" hidden>
-
-<div id="toast" role="status"></div>
-<div id="busy" hidden><div class="spin"></div><p id="busyTxt"></p></div>
-<div id="drop"><b>Drop to start editing</b></div>
-
-<div id="sheet" hidden>
-  <div class="sheet-in">
-    <img id="sheetImg" alt="Exported photo">
-    <p class="hint">Long-press the image to save it to your gallery.</p>
-    <button id="sheetShare" class="btn primary" hidden>Share</button>
-    <button id="sheetClose" class="btn ghost">Close</button>
+<dialog id="exportDialog" class="dialog" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle" class="sec"><span data-i18n="sec.export">Export</span></h2>
+  <img id="dlgImg" alt="">
+  <p id="dlgInfo" class="hint"></p>
+  <p class="hint" data-i18n="export.saveHelp">Press and hold the photo, then choose Save to Photos.</p>
+  <div class="dlg-actions">
+    <a id="dlgDownload" class="btn primary" data-icon="download"><span data-i18n="export.download">Download</span></a>
+    <button type="button" id="dlgShare" class="btn" data-icon="share" hidden><span data-i18n="export.share">Share</span></button>
+    <button type="button" id="dlgClose" class="btn quiet"><span data-i18n="export.close">Close</span></button>
   </div>
-</div>
+</dialog>
 
-<script src="script.js"></script>
-<script src="extras.js"></script>
-<script src="extras2.js"></script>
-<script src="extras3.js"></script>
-<script src="extras4.js"></script>
-<script src="extras5.js"></script>
-<script src="extras6.js"></script>
-<script src="extras7.js"></script>
-<script src="extras8.js"></script>
-<script src="extras9.js"></script>
-<script src="extras10.js"></script>
-<script src="extras11.js"></script>
+<div id="dropVeil" class="drop-veil" hidden><p data-i18n="drop.here">Drop your photo here</p></div>
+<script type="module" src="app.js"></script>
 </body>
 </html>
