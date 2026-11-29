@@ -54,9 +54,16 @@
     const r = Number(getComputedStyle(col).getPropertyValue('--ar')) || .8;
     col.style.width = Math.min(window.innerWidth * .55 - 32, (window.innerHeight - 110) * r) + 'px';
   }
-  function size() {
+  let lastW = 0, lastH = 0, sizeRaf = 0;
+  function applySize() {
+    sizeRaf = 0;
+    const vv = window.visualViewport;
+    // Pinch-zoom changes the visual viewport on every frame; the layout must not follow it.
+    if (vv && vv.scale > 1.01) return;
     const vw = document.documentElement.clientWidth;
-    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const vh = vv ? vv.height : window.innerHeight;
+    if (vw === lastW && vh === lastH) return;
+    lastW = vw; lastH = vh;
     const s = Math.min(1, vw / 800);
     editor.style.zoom = s;
     editor.style.width = vw / s + 'px';
@@ -64,6 +71,7 @@
     editor.classList.toggle('px-narrow', s < .8);
     fitStage();
   }
+  function size() { if (!sizeRaf) sizeRaf = requestAnimationFrame(applySize); }
   new ResizeObserver(fitStage).observe(photo);
   let lastAR = '';
   // Resize and output-format changes both retain the image's true aspect ratio.
@@ -72,8 +80,8 @@
     if (ar !== lastAR) { lastAR = ar; fitStage(); }
   });
   arObserver.observe(stage, {attributes:true, attributeFilter:['style']});
-  new MutationObserver(size).observe(editor, {attributes:true, attributeFilter:['hidden']});
+  new MutationObserver(() => { lastW = 0; size(); }).observe(editor, {attributes:true, attributeFilter:['hidden']});
   window.addEventListener('resize', size);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', size);
-  size();
+  applySize();
 })();
