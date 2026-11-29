@@ -439,3 +439,71 @@ input[type=range]::-moz-range-thumb{width:12px;height:28px;border-radius:2px;bac
 .stk-mname{flex:1 1 auto;min-width:0;min-height:44px;background:none;border:0;color:var(--text);font-weight:600;font-size:14px;line-height:1.2;font-family:inherit;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stk-mrow small{font:11px/1 var(--mono);color:var(--muted)}
 .stk-share{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+/* ===== round H: desktop workspace at every width, replaces round G ===== */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#hero{height:100dvh;min-height:0;overflow:auto;padding:24px}
+#hero .hero-in{max-height:100%;gap:12px}
+#hero .dropzone{padding:clamp(16px,7vh,56px) 20px}
+#editor.px-workspace{position:relative;display:grid;grid-template-columns:148px minmax(0,1fr) 300px;grid-template-rows:58px 48px minmax(0,1fr);gap:0;overflow:hidden;background:var(--bg);max-width:none;margin:0;transform-origin:top left}
+#editor>.bar{grid-area:1/1/2/4;max-width:none;width:100%;margin:0;padding:6px 16px;border-bottom:1px solid var(--line2);background:var(--panel);gap:8px}
+#editor>.bar #dl{margin-left:auto}
+#pxRail{grid-area:2/1/3/4;display:flex;gap:4px;padding:3px 12px;border-bottom:1px solid var(--line2);background:var(--panel);overflow-x:auto}
+#pxRail button{flex:1 0 auto;min-width:62px;min-height:40px;border:0;background:transparent;color:var(--muted);font:600 11px/1 var(--mono);text-transform:uppercase;cursor:pointer;padding:8px}
+#pxRail button[aria-pressed=true]{background:var(--gold-soft);color:var(--acc);box-shadow:inset 0 -2px var(--acc)}
+#pxTools{grid-area:3/1;min-height:0;overflow:auto;padding:12px 8px;border-right:1px solid var(--line2);background:var(--panel);scrollbar-width:thin}
+#pxToolTitle{font:700 11px/1 var(--mono);color:var(--acc);letter-spacing:.15em;padding:4px 4px 12px}
+#toolGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+#toolGrid .tbtn{min-height:64px;font-size:9px;padding:6px 2px;word-break:normal}
+#toolGrid .tbtn svg{width:20px;height:20px}
+#pxDesk{grid-area:3/2;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 50px;background:radial-gradient(ellipse at center,#24211c 0,#0d0c0b 75%)}
+#pxPhoto{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
+#pxDesk #stage{position:relative!important;inset:auto!important;margin:0!important;max-width:none;flex:none;transform:none!important;aspect-ratio:auto}
+#pxDesk #tabs{margin:0;padding:0 12px;width:100%;max-width:none;align-items:center}
+#pxInspector{grid-area:3/3;min-height:0;min-width:0;overflow:hidden;border-left:1px solid var(--line2);background:var(--panel)}
+#pxBrowser,#toolPanels{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding:12px}
+#pxBrowser>.group{display:none;width:100%;max-width:none;margin:0;padding:12px;border:0;background:transparent}
+#pxBrowser>.group.px-selected{display:block}
+#pxBrowser>.group::before{display:none}
+#pxBrowser>.group h2{margin-top:0}
+#pxInspector:not(.px-tool-open) #toolPanels{display:none}
+#pxInspector.px-tool-open #pxBrowser{display:none}
+#toolPanels>.tpanel{position:static!important;inset:auto!important;margin:0;padding:0;border:0;border-radius:0;max-height:none!important;height:auto!important;overflow:visible!important;transform:none!important;box-shadow:none}
+#toolPanels .thead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;z-index:10;background:var(--panel);padding:8px 0;border-bottom:1px solid var(--line2);gap:8px}
+#toolPanels .thead b{font:700 12px/1.4 var(--mono);text-transform:uppercase;color:var(--acc)}
+#pxInspector .seg{display:flex;width:100%;margin:6px 0;flex-wrap:wrap;overflow:visible}
+#pxInspector .seg button{font-size:10px;padding:8px;white-space:normal}
+#pxInspector .rowline{gap:8px}
+#pxInspector .chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px}
+#pxInspector .fchip canvas{width:64px;height:64px}
+#pxInspector .cards{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:6px}
+#pxInspector .card{min-width:0;padding:8px}
+#pxInspector .card b{white-space:normal;font-size:11px}
+#pxInspector .card small{font-size:9px}
+#pxInspector .stk-row{flex-wrap:wrap}
+#pxInspector .stk-name{flex-basis:100%}
+#pxInspector .stk-ic{flex:1;width:auto;min-width:38px}
+#pxInspector .stk-grid{grid-template-columns:1fr}
+#pxInspector .stk-hb{flex-wrap:wrap}
+#pxInspector .stk-res{grid-template-columns:1fr}
+#pxInspector .stk-save{flex-wrap:wrap}
+#pxInspector .stk-save input{width:100%}
+#pxInspector input.txtIn{width:100%;min-width:0}
+#pxInspector .rowline input.txtIn{min-width:0}
+#pxInspector .sl{margin:10px 0}
+#pxInspector input[type=range]{height:44px}
+#pxInspector .curveEd{height:160px}
+#collage{height:100dvh;display:grid;grid-template-columns:58% 42%;grid-template-rows:64px minmax(0,1fr) 36px;overflow:hidden}
+#collage>.bar{grid-area:1/1/2/3;width:100%;max-width:none;margin:0;padding:8px;gap:4px}
+#collage>.bar .btn{padding:8px;font-size:10px}
+#collage #cStage{grid-area:2/1;align-self:center;justify-self:center;margin:0;max-height:100%}
+#collage>.center{grid-area:3/1/4/3;font-size:10px;margin:0}
+#collage>.group{grid-area:2/2;overflow:auto;min-height:0;width:100%;margin:0;padding:16px 8px;border-radius:0}
+#collage .lchips{grid-template-columns:repeat(2,1fr)}
+#collage .seg{flex-wrap:wrap}
+#collage .seg button{min-height:36px;padding:6px;font-size:10px}
+/* All 36 tool shortcuts fit a normal 800px-tall desktop without page scrolling. */
+#editor.px-workspace{grid-template-columns:168px minmax(0,1fr) 300px}
+#toolGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#toolGrid .tbtn{min-height:48px;font-size:8px;gap:3px;padding:4px 1px}
+#toolGrid .tbtn svg{width:17px;height:17px}
